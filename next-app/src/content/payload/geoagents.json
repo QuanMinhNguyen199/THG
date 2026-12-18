@@ -190,6 +190,66 @@
       ]
     },
     {
+      "name": "problem",
+      "type": "group",
+      "label": "Bài toán",
+      "admin": {
+        "description": "Nằm ngay sau dải số liệu, trước phần bốn tầng."
+      },
+      "custom": {
+        "selector": "#problem"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "label": "Tiêu đề, dòng 1",
+          "required": true
+        },
+        {
+          "name": "highlight",
+          "type": "text",
+          "label": "Tiêu đề, dòng 2 (màu nhấn)",
+          "required": true
+        },
+        {
+          "name": "body",
+          "type": "textarea",
+          "label": "Đoạn mở",
+          "admin": {
+            "description": "Hai, ba câu về việc tổ chức đang gặp, trước khi nói GEOagents làm gì."
+          },
+          "required": true
+        },
+        {
+          "name": "items",
+          "type": "array",
+          "required": true,
+          "minRows": 2,
+          "maxRows": 4,
+          "label": "Các điểm vướng",
+          "labels": {
+            "singular": "Điểm",
+            "plural": "Điểm"
+          },
+          "fields": [
+            {
+              "name": "title",
+              "type": "text",
+              "label": "Tên ngắn",
+              "required": true
+            },
+            {
+              "name": "body",
+              "type": "textarea",
+              "label": "Một câu giải thích",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "architecture",
       "type": "group",
       "label": "Bốn tầng tổ chức",
@@ -280,6 +340,87 @@
       ]
     },
     {
+      "name": "process",
+      "type": "group",
+      "label": "Một nhiệm vụ chạy thế nào",
+      "admin": {
+        "description": "Nằm ngay sau phần bốn tầng."
+      },
+      "custom": {
+        "selector": "#process"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "label": "Tiêu đề, dòng 1",
+          "required": true
+        },
+        {
+          "name": "highlight",
+          "type": "text",
+          "label": "Tiêu đề, dòng 2 (màu nhấn)",
+          "required": true
+        },
+        {
+          "name": "intro",
+          "type": "textarea",
+          "label": "Giới thiệu",
+          "required": true
+        },
+        {
+          "name": "exampleLabel",
+          "type": "text",
+          "label": "Nhãn của dòng ví dụ",
+          "admin": {
+            "description": "Ví dụ: Ví dụ với trợ lý thuế HKD. Hiện trên dòng ví dụ ở mỗi bước."
+          },
+          "required": true
+        },
+        {
+          "name": "steps",
+          "type": "array",
+          "required": true,
+          "minRows": 3,
+          "maxRows": 5,
+          "label": "Các bước",
+          "labels": {
+            "singular": "Bước",
+            "plural": "Bước"
+          },
+          "admin": {
+            "description": "Theo thứ tự. Bước có đánh dấu \"Con người quyết định\" được tô đỏ."
+          },
+          "fields": [
+            {
+              "name": "title",
+              "type": "text",
+              "label": "Tên bước",
+              "required": true
+            },
+            {
+              "name": "body",
+              "type": "textarea",
+              "label": "Việc diễn ra ở bước này",
+              "required": true
+            },
+            {
+              "name": "example",
+              "type": "textarea",
+              "label": "Ví dụ cụ thể",
+              "required": true
+            },
+            {
+              "name": "human",
+              "type": "checkbox",
+              "label": "Con người quyết định ở bước này",
+              "defaultValue": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "applications",
       "type": "group",
       "label": "Ứng dụng thực tiễn",
@@ -313,6 +454,59 @@
           "name": "introLine2",
           "type": "text",
           "label": "Giới thiệu, dòng 2",
+          "required": true
+        },
+        {
+          "name": "moreTitle",
+          "type": "text",
+          "label": "Tiêu đề danh sách ứng dụng khác",
+          "admin": {
+            "description": "Hiện dưới hồ sơ AI DN360."
+          },
+          "required": true
+        },
+        {
+          "name": "more",
+          "type": "array",
+          "required": true,
+          "minRows": 1,
+          "maxRows": 4,
+          "label": "Ứng dụng khác",
+          "labels": {
+            "singular": "Ứng dụng",
+            "plural": "Ứng dụng"
+          },
+          "admin": {
+            "description": "Trang trong mục Use Case, ví dụ /ung-dung/hkd/. Tên và mô tả lấy từ chính trang đó."
+          },
+          "fields": [
+            {
+              "name": "href",
+              "type": "text",
+              "label": "Link trang ứng dụng",
+              "admin": {
+                "description": "Bắt đầu bằng /ung-dung/."
+              },
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "actionLabel",
+          "type": "text",
+          "label": "Chữ trên nút",
+          "admin": {
+            "description": "Ví dụ: Đặt lịch demo."
+          },
+          "required": true
+        },
+        {
+          "name": "actionHref",
+          "type": "text",
+          "label": "Link nút",
+          "admin": {
+            "description": "Trang trong website bắt đầu bằng /."
+          },
           "required": true
         }
       ]

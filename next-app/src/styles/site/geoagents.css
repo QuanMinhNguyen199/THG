@@ -1,0 +1,152 @@
+/* GEOagents page: the problem, how one task runs, and the other applications under the case study.
+   Colours come from the theme tokens (concepts.css), so both themes follow. */
+
+/* ── Bài toán ─────────────────────────────────────────────────────────── */
+.problem { padding-block: 120px 72px; }
+.problem .section-heading > p { max-inline-size: 440px; }
+.problem-list {
+  margin: 64px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 32px 48px;
+}
+.problem-list li { padding-block-start: 28px; border-block-start: 1px solid var(--line); }
+.problem-list h3 { margin: 0 0 12px; font-size: 21px; font-weight: 400; line-height: 1.45; }
+.problem-list p { margin: 0; max-inline-size: 34ch; font-size: 14px; line-height: 1.8; color: var(--muted); }
+
+/* ── Một nhiệm vụ chạy thế nào ────────────────────────────────────────── */
+.process { padding-block: 120px 96px; border-block-start: 1px solid var(--line); }
+.process .section-heading > p { max-inline-size: 440px; }
+.process-example-label {
+  margin: 56px 0 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.process-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  /* number, title, what happens, the example: aligned across the cards */
+  grid-template-rows: repeat(4, auto);
+  gap: 0 28px;
+}
+.process-steps li {
+  counter-increment: step;
+  position: relative;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: subgrid;
+  row-gap: 10px;
+  padding: 24px;
+  border: 1px solid var(--card-line);
+  border-radius: 14px;
+  background: var(--card);
+}
+.process-steps li::before {
+  content: counter(step, decimal-leading-zero);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--red-text);
+}
+/* the arrow to the next step, in the gap */
+.process-steps li:not(:last-child)::after {
+  content: "\2192";
+  position: absolute;
+  inset-inline-end: -22px;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  font-size: 16px;
+  color: var(--red-text);
+}
+.process-steps h3 { margin: 0; font-size: 21px; font-weight: 500; line-height: 1.4; color: var(--white); }
+.process-steps p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--muted); }
+.process-steps .process-example {
+  margin-block-start: 10px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--card-line);
+  color: var(--white);
+}
+/* the step a person decides: filled red, white text (6.2:1 on --red) */
+.process-steps li.is-human { background: var(--red); border-color: var(--red); }
+.process-steps li.is-human::before,
+.process-steps li.is-human h3,
+.process-steps li.is-human p { color: #fff; }
+.process-steps li.is-human .process-example { border-block-start-color: #ffffff59; }
+
+/* ── Các ứng dụng khác ────────────────────────────────────────────────── */
+.app-more {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px 32px;
+  margin-block-start: 48px;
+  padding-block-start: 32px;
+  border-block-start: 1px solid var(--line);
+}
+.app-more-title { margin: 0; font-size: 13px; font-weight: 500; color: var(--muted); }
+.app-more-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.app-more-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-block-size: 72px;
+  padding: 16px 20px;
+  border: 1px solid var(--card-line);
+  border-radius: 14px;
+  background: var(--card);
+  transition: border-color .25s, translate .25s;
+}
+.app-more-card h4 { margin: 0; font-size: 17px; font-weight: 500; color: var(--white); }
+.app-more-card p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.app-more-card svg { flex: none; inline-size: 20px; block-size: 20px; fill: none; stroke: var(--red-text); stroke-width: 1.5; transition: translate .25s; }
+.app-more-card:hover { border-color: var(--red); translate: 0 -2px; }
+.app-more-card:hover svg { translate: 2px -2px; }
+.app-more-action { margin-block-start: 0; background: var(--red); border-color: var(--red); color: #fff; }
+.app-more-action:hover { background: #a01023; border-color: #a01023; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-more-card, .app-more-card svg { transition: none; }
+  .app-more-card:hover, .app-more-card:hover svg { translate: none; }
+}
+
+/* ── Tablet and phone ─────────────────────────────────────────────────── */
+@media (max-width: 1050px) {
+  .process-steps { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .process-steps li:not(:last-child)::after { content: none; }
+  .app-more { grid-template-columns: 1fr; }
+  .app-more-action { justify-self: start; }
+}
+@media (max-width: 720px) {
+  .problem, .process { padding-block: 64px 72px; }
+  .problem { padding-block-end: 32px; }
+  .problem-list p, .process-steps p { font-size: 15px; }
+  .problem-list { margin-block-start: 36px; gap: 0; }
+  .problem-list li { padding-block: 24px; }
+  .process-example-label { margin-block-start: 36px; }
+  .process-steps { grid-template-columns: 1fr; gap: 28px; }
+  .process-steps li { grid-row: auto; grid-template-rows: none; }
+  /* the arrow returns, pointing down between stacked steps */
+  .process-steps li:not(:last-child)::after {
+    content: "\2193";
+    inset-inline-end: auto;
+    inset-inline-start: 24px;
+    inset-block-start: auto;
+    inset-block-end: -24px;
+    translate: none;
+  }
+  .app-more-action { inline-size: 100%; }
+}

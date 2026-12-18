@@ -207,6 +207,8 @@ export function caseFromRaw(id: string, r: RawCase): CaseData {
     board: (r.board as Row[] | undefined)?.length ? (r.board as Row[]).map((c) => ({ col: String(c.col), cards: texts(c.cards) })) : undefined,
     glyph: has(r.glyph) ? (r.glyph as CaseData["glyph"]) : undefined,
     mock: typeof r.mock === "boolean" ? r.mock : undefined,
+    // Stored as the site reads it (CaseSample); the schema (case.json) checks its fields.
+    sample: r.sample ? (r.sample as unknown as CaseData["sample"]) : undefined,
   });
 }
 
@@ -216,6 +218,6 @@ export function caseToRaw(c: CaseData): RawCase {
     checks: toTexts(c.checks), checkFoot: c.checkFoot, tag: c.tag,
     headline: c.headline[0], headlineLine2: c.headline[1], stamp: c.stamp[0], stampLine2: c.stamp[1],
     tone: c.tone, model: c.model, glyph: c.glyph,
-    script: c.script, board: c.board?.map((b) => ({ col: b.col, cards: toTexts(b.cards) })), mock: c.mock,
+    script: c.script, board: c.board?.map((b) => ({ col: b.col, cards: toTexts(b.cards) })), mock: c.mock, sample: c.sample,
   });
 }

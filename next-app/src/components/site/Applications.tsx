@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useContent } from "../cms/EditorBridge";
-import { useEffect, useId, useRef, type MouseEvent, type ReactNode, type SyntheticEvent } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import Link from "next/link";
 import type { CaseData, PaperGlyphKind } from "./cases";
 
@@ -159,7 +159,43 @@ export function Applications({ bare = false }: { bare?: boolean }) {
         </div>
       )}
       <ProjectCase data={cases.tdn} />
+      {!bare && <MoreApplications />}
     </section>
+  );
+}
+
+/** The other Use Case pages the GEOagents page points to, then the demo booking. */
+function MoreApplications() {
+  const { geoagents, sections } = useContent();
+  const copy = geoagents.applications;
+  const apps = sections["ung-dung"];
+  // buildContent() has already checked that every link names a Use Case page.
+  const pages = copy.more.flatMap(({ href }) => apps.pages.filter((p) => `${apps.base}${p.slug}/` === href));
+  return (
+    <div className="app-more">
+      <h3 className="app-more-title">{copy.moreTitle}</h3>
+      <ul className="app-more-list">
+        {pages.map((p) => (
+          <li key={p.slug}>
+            <Link className="app-more-card" href={`${apps.base}${p.slug}/`}>
+              <article>
+                <h4>{p.name}</h4>
+                {p.kind && <p>{p.kind}</p>}
+              </article>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17 17 7M9 7h8v8" />
+              </svg>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link className="button app-more-action" href={copy.actionHref} scroll={false}>
+        {copy.actionLabel}
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 12h15m-6-6 6 6-6 6" />
+        </svg>
+      </Link>
+    </div>
   );
 }
 
@@ -171,13 +207,75 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
   const doc = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   const popScale = reading ? "scale(1)" : HI;
-
+  // The illustrative dossier (data.sample): a flat page over the spread, opened from its actions.
+  const sampleId = `${useId().replace(/:/g, "")}-sample`;
+  const [sampleOpen, setSampleOpen] = useState(false);
+  const sampleTrigger = useRef<HTMLButtonElement>(null);
+  const sampleHeading = useRef<HTMLHeadingElement>(null);
+  const backToTrigger = useRef(false);
 
   // showModal() focuses the dialog itself only when the dialog carries the autofocus attribute
   // (React's autoFocus prop does not write it); otherwise Safari jumps to the first button inside.
   useEffect(() => {
     dialog.current?.setAttribute("autofocus", "");
   }, []);
+
+  // The dialog's classes are also set imperatively (is-open, is-standing), so this one is too.
+  useEffect(() => {
+    dialog.current?.classList.toggle("is-sample", sampleOpen);
+    if (sampleOpen) sampleHeading.current?.focus();
+    else if (backToTrigger.current) {
+      backToTrigger.current = false;
+      sampleTrigger.current?.focus();
+    }
+  }, [sampleOpen]);
+  const leaving = useRef(false);
+  const openSample = () => setSampleOpen(true);
+  /**
+   * Back to the case, in two beats so the flat sheet and the 3D pieces never show through each
+   * other: the sheet sinks back and fades (quicker than it came in) and leaves the DOM, then the
+   * pieces stand up again, back row first, as they did when the case opened, only faster. The 3D
+   * card itself cannot fade (opacity on it would flatten its pieces), so the pieces carry it.
+   */
+  const leaveSample = async () => {
+    const d = dialog.current;
+    if (!d || leaving.current) return;
+    leaving.current = true;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const sheet = d.querySelector<HTMLElement>(".tdn-sample");
+    if (sheet && !still) {
+      sheet.getAnimations().forEach((a) => a.cancel());
+      await sheet
+        .animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(16px) scale(0.98)" }], { duration: 180, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" })
+        .finished.catch(() => {});
+    }
+    const { pops, casts } = parts();
+    if (!still) {
+      // hidden before the spread shows, so no piece flashes upright for a frame
+      pops.forEach((n) => (n.style.opacity = "0"));
+      casts.forEach((n) => (n.style.opacity = "0"));
+    }
+    d.classList.remove("is-sample");
+    backToTrigger.current = true;
+    setSampleOpen(false);
+    if (!still) {
+      const g = geometry();
+      await Promise.all(
+        pops.flatMap((n, i) => {
+          const t = { duration: 360, delay: i * 35, fill: "forwards" as const };
+          return [
+            n.animate([{ opacity: 0, transform: `rotateX(0deg) ${popScale}` }, { opacity: 1, transform: g.rise }], { ...t, easing: POP }).finished.catch(() => {}),
+            casts[i].animate([{ opacity: 0, transform: "skewX(var(--sun-skew)) scaleY(0.05)" }, { opacity: 1, transform: "skewX(var(--sun-skew)) scaleY(1)" }], { ...t, easing: EASE }).finished.catch(() => {}),
+          ];
+        }),
+      );
+      // hand the poses back to plain styles, as open() does
+      [...pops, ...casts].forEach((n) => n.getAnimations().forEach((a) => a.cancel()));
+      pops.forEach((n) => Object.assign(n.style, { transform: g.rise, opacity: "1" }));
+      casts.forEach((n) => Object.assign(n.style, { transform: "skewX(var(--sun-skew)) scaleY(1)", opacity: "1" }));
+    }
+    leaving.current = false;
+  };
 
   // Keep the case paper in the closed card's proportions.
   useEffect(() => {
@@ -326,7 +424,11 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
 
   const close = async (after?: () => void) => {
     const d = dialog.current;
-    if (!d || busy.current || !d.open) return;
+    // not while the dossier is still handing back to the spread
+    if (!d || busy.current || leaving.current || !d.open) return;
+    // Closing from the dossier shows the spread again first, so it can fold away as usual.
+    d.classList.remove("is-sample");
+    setSampleOpen(false);
     busy.current = true;
     const { el, cover, faces, pops, casts } = parts();
     if (reading) {
@@ -390,12 +492,16 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
     after?.();
   };
 
+  // Escape (or a click outside) steps back out of the dossier first, then closes the case.
   const onCancel = (e: SyntheticEvent<HTMLDialogElement>) => {
     e.preventDefault();
-    close();
+    if (sampleOpen) leaveSample();
+    else close();
   };
   const onBackdrop = (e: MouseEvent<HTMLDialogElement>) => {
-    if (e.target === dialog.current) close();
+    if (e.target !== dialog.current) return;
+    if (sampleOpen) leaveSample();
+    else close();
   };
   // Demo bookings go to the contact page (its form).
   const router = useRouter();
@@ -485,7 +591,12 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
             <Piece at="at-note" className="tdn-panel tdn-note" label>
               {data.note}
             </Piece>
-            <Piece at="at-actions" className="tdn-panel tdn-actions" label>
+            <Piece at={`at-actions${data.sample && !applyHref ? " has-sample" : ""}`} className="tdn-panel tdn-actions" label>
+              {data.sample && !applyHref && (
+                <button type="button" className="tdn-sample-open" ref={sampleTrigger} onClick={openSample}>
+                  {data.sample.action}
+                </button>
+              )}
               {applyHref ? <a className="tdn-primary" href={applyHref}>Ứng tuyển</a> : <button type="button" className="tdn-primary" onClick={toDemo}>Đặt lịch demo</button>}
               <button type="button" className="tdn-close" onClick={() => close()}>
                 Đóng
@@ -493,10 +604,69 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
             </Piece>
           </div>}
         </div>
+        {data.sample && sampleOpen && <SampleDossier name={data.name} sample={data.sample} id={sampleId} heading={sampleHeading} onBack={leaveSample} onDemo={toDemo} />}
       </dialog>
     </>
   );
 }
 
-
-
+/**
+ * The illustrative dossier: the point to review first, the two rows behind it (opened in place),
+ * what the agent does, and who decides. Every name and figure in it is simulated (data.sample).
+ */
+function SampleDossier({ name, sample: s, id, heading, onBack, onDemo }: {
+  name: string;
+  sample: NonNullable<CaseData["sample"]>;
+  id: string;
+  heading: RefObject<HTMLHeadingElement | null>;
+  onBack: () => void;
+  onDemo: () => void;
+}) {
+  return (
+    <section className="tdn-sample" aria-labelledby={`${id}-title`} data-lenis-prevent>
+      {/* a div, not <header>: the site styles every <header> as its top bar */}
+      <div className="tdn-sample-head">
+        <p className="tdn-sample-badge">{s.label}</p>
+        <p className="tdn-sample-kicker">{name}</p>
+        <h2 id={`${id}-title`} ref={heading} tabIndex={-1}>{s.entity}</h2>
+        <p className="tdn-sample-disclaimer">{s.disclaimer}</p>
+      </div>
+      <ol className="tdn-sample-steps">
+        <li>
+          <p className="tdn-sample-step">{s.flagLabel}</p>
+          <h3>{s.flagTitle}</h3>
+          <p>{s.flagBody}</p>
+          {/* Native disclosure: its open state is announced, and the rows stay findable in the page. */}
+          <details className="tdn-sample-rows">
+            <summary>
+              {s.rowsLabel}
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul>
+              {s.rows.map((r) => (
+                <li key={r.source}>
+                  <span className="tdn-sample-source">{r.source}</span>
+                  <span className="tdn-sample-label">{r.label}</span>
+                  <strong>{r.value}</strong>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </li>
+        <li>
+          <p className="tdn-sample-step">{s.agentLabel}</p>
+          <p>{s.agentBody}</p>
+        </li>
+        <li className="is-human">
+          <p>{s.human}</p>
+        </li>
+      </ol>
+      <div className="tdn-sample-actions">
+        <button type="button" className="tdn-close" onClick={onBack}>{s.back}</button>
+        <button type="button" className="tdn-primary" onClick={onDemo}>Đặt lịch demo</button>
+      </div>
+    </section>
+  );
+}

@@ -301,6 +301,163 @@
           }
         }
       ]
+    },
+    {
+      "name": "sample",
+      "type": "group",
+      "label": "Hồ sơ mẫu (minh hoạ, tuỳ chọn)",
+      "admin": {
+        "description": "Có nhóm này thì hồ sơ mở ra có thêm nút xem một hồ sơ minh hoạ: một chênh lệch, hai dòng dữ liệu, bước Agent và bước cán bộ. Mọi tên và số ở đây phải là giả lập: không dùng mã số thuế hay tên doanh nghiệp thật."
+      },
+      "fields": [
+        {
+          "name": "action",
+          "type": "text",
+          "label": "Chữ trên nút mở",
+          "admin": {
+            "description": "Ví dụ: Xem hồ sơ mẫu."
+          },
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "label": "Nhãn minh hoạ",
+          "admin": {
+            "description": "Hiện trên đầu hồ sơ, ví dụ: Hồ sơ minh hoạ."
+          },
+          "required": true
+        },
+        {
+          "name": "entity",
+          "type": "text",
+          "label": "Đối tượng và kỳ (giả lập)",
+          "admin": {
+            "description": "Ví dụ: Doanh nghiệp mẫu A · Năm tài chính minh hoạ."
+          },
+          "required": true
+        },
+        {
+          "name": "disclaimer",
+          "type": "textarea",
+          "label": "Lời ghi chú về dữ liệu giả lập",
+          "required": true
+        },
+        {
+          "name": "flagLabel",
+          "type": "text",
+          "label": "Nhãn bước 1",
+          "admin": {
+            "description": "Ví dụ: Điểm cần rà soát."
+          },
+          "required": true
+        },
+        {
+          "name": "flagTitle",
+          "type": "text",
+          "label": "Chênh lệch cần rà soát",
+          "required": true
+        },
+        {
+          "name": "flagBody",
+          "type": "textarea",
+          "label": "Mô tả ngắn chênh lệch",
+          "required": true
+        },
+        {
+          "name": "rowsLabel",
+          "type": "text",
+          "label": "Chữ trên dòng mở dữ liệu",
+          "admin": {
+            "description": "Ví dụ: Xem 2 dòng dữ liệu liên quan."
+          },
+          "required": true
+        },
+        {
+          "name": "rows",
+          "type": "array",
+          "required": true,
+          "minRows": 2,
+          "maxRows": 2,
+          "label": "Hai dòng dữ liệu",
+          "labels": {
+            "singular": "Dòng",
+            "plural": "Dòng"
+          },
+          "fields": [
+            {
+              "name": "source",
+              "type": "text",
+              "label": "Tài liệu",
+              "admin": {
+                "description": "Ví dụ: Báo cáo tài chính."
+              },
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "text",
+              "label": "Chỉ tiêu",
+              "required": true
+            },
+            {
+              "name": "value",
+              "type": "text",
+              "label": "Giá trị (giả lập)",
+              "admin": {
+                "description": "Ví dụ: 12,0 tỷ đồng."
+              },
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "agentLabel",
+          "type": "text",
+          "label": "Nhãn bước Agent",
+          "admin": {
+            "description": "Ví dụ: Agent đề xuất."
+          },
+          "required": true
+        },
+        {
+          "name": "agentBody",
+          "type": "textarea",
+          "label": "Agent làm gì",
+          "admin": {
+            "description": "Chỉ nói điều sản phẩm có căn cứ."
+          },
+          "required": true
+        },
+        {
+          "name": "human",
+          "type": "text",
+          "label": "Bước cán bộ",
+          "admin": {
+            "description": "Ví dụ: Cán bộ thuế xem xét và kết luận."
+          },
+          "required": true
+        },
+        {
+          "name": "back",
+          "type": "text",
+          "label": "Chữ trên nút quay lại",
+          "admin": {
+            "description": "Ví dụ: Quay lại hồ sơ."
+          },
+          "required": true
+        },
+        {
+          "name": "mock",
+          "type": "checkbox",
+          "required": true,
+          "label": "Dữ liệu giả lập",
+          "defaultValue": true,
+          "admin": {
+            "description": "Luôn bật: hồ sơ mẫu không chứa dữ liệu thật."
+          }
+        }
+      ]
     }
   ]
 }

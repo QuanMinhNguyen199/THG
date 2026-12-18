@@ -25,5 +25,32 @@
   "stampLine2": "360",
   "tone": "white",
   "model": "folder",
-  "glyph": "ledger"
+  "glyph": "ledger",
+  "sample": {
+    "action": "Xem hồ sơ mẫu",
+    "label": "Hồ sơ minh hoạ",
+    "entity": "Doanh nghiệp mẫu A · Năm tài chính minh hoạ",
+    "disclaimer": "Doanh nghiệp, kỳ và số liệu đều là giả lập, dùng để minh hoạ cách xem một chênh lệch. Đây không phải dữ liệu thật.",
+    "flagLabel": "Điểm cần rà soát",
+    "flagTitle": "Doanh thu trên báo cáo tài chính lệch với doanh thu kê khai thuế GTGT",
+    "flagBody": "Hai tài liệu chênh nhau 1,5 tỷ đồng.",
+    "rowsLabel": "Xem 2 dòng dữ liệu liên quan",
+    "rows": [
+      {
+        "source": "Báo cáo tài chính",
+        "label": "Doanh thu bán hàng và cung cấp dịch vụ",
+        "value": "12,0 tỷ đồng"
+      },
+      {
+        "source": "Tờ khai thuế GTGT, cộng các kỳ trong năm",
+        "label": "Doanh thu hàng hoá, dịch vụ bán ra",
+        "value": "10,5 tỷ đồng"
+      }
+    ],
+    "agentLabel": "Agent đề xuất",
+    "agentBody": "Agent chỉ ra chênh lệch này và đề nghị cán bộ thuế xem xét. Chênh lệch chưa phải là kết luận về sai phạm.",
+    "human": "Cán bộ thuế xem xét và kết luận.",
+    "back": "Quay lại hồ sơ",
+    "mock": true
+  }
 }

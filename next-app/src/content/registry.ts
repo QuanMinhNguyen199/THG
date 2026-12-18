@@ -61,7 +61,9 @@ export type Geoagents = {
   hero: { title: string; highlight: string; subtitle: string; description: string; primaryLabel: string; secondaryLabel: string; secondaryHref: string } & Film;
   metrics: { label: string; items: Metric[] };
   architecture: Lines & { captionLeft: string; captionRight: string; layers: (Tier & { floor: string })[] };
-  applications: Lines;
+  problem: { title: string; highlight: string; body: string; items: { title: string; body: string }[] };
+  process: { title: string; highlight: string; intro: string; exampleLabel: string; steps: { title: string; body: string; example: string; human?: boolean }[] };
+  applications: Lines & { moreTitle: string; more: { href: string }[]; actionLabel: string; actionHref: string };
   careers: { title: string; highlight: string; body: string; apply: string; action: string; subject: string };
   cta: CtaContent;
 };
@@ -120,6 +122,10 @@ export function buildContent(raw: Record<string, unknown>): Content {
   });
   const f = get<Omit<Footer, "phoneHref">>("footer");
   const geo = get<RawGeoagents>("page:/geoagents");
+  // The GEOagents page lists other applications by link: each must be a Use Case page.
+  const appLinks = new Set(appsSection.pages.map((p) => `${appsSection.base}${p.slug}/`));
+  const unknown = geo.applications.more.filter(({ href }) => !appLinks.has(href));
+  if (unknown.length) throw new Error(`page:/geoagents applications.more: no Use Case page at ${unknown.map((l) => l.href).join(", ")}`);
   return {
     sections,
     jobsHome: pageFromRaw("", get<RawPage>("page:/tuyen-dung"), ctx),

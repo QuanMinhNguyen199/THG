@@ -34,6 +34,25 @@
       }
     ]
   },
+  "problem": {
+    "title": "Dữ liệu đã có sẵn.",
+    "highlight": "Việc vẫn làm bằng tay.",
+    "body": "Cơ quan và doanh nghiệp có nhiều dữ liệu, nhưng dữ liệu nằm ở các hệ thống không nối với nhau. Cán bộ vẫn trả lời lại những câu hỏi giống nhau và tự đối chiếu số liệu giữa các nguồn.",
+    "items": [
+      {
+        "title": "Hệ thống rời rạc",
+        "body": "Mỗi nghiệp vụ một phần mềm. Muốn có bức tranh chung, cán bộ phải tự gom dữ liệu."
+      },
+      {
+        "title": "Việc lặp lại",
+        "body": "Một câu hỏi về thủ tục được trả lời nhiều lần. Số liệu giữa các nguồn được đối chiếu bằng tay."
+      },
+      {
+        "title": "Dữ liệu phải ở lại đơn vị",
+        "body": "Nhiều dữ liệu nghiệp vụ không được phép đưa lên dịch vụ AI bên ngoài."
+      }
+    ]
+  },
   "architecture": {
     "title": "Một hệ thống.",
     "highlight": "4 tầng tổ chức.",
@@ -64,11 +83,51 @@
       }
     ]
   },
+  "process": {
+    "title": "Agent đề xuất.",
+    "highlight": "Con người quyết định.",
+    "intro": "Mỗi nhiệm vụ đi qua bốn bước. Agent làm phần chuẩn bị, người có thẩm quyền duyệt trước khi việc được thực hiện.",
+    "exampleLabel": "Ví dụ: trợ lý thuế HKD",
+    "steps": [
+      {
+        "title": "Tiếp nhận",
+        "body": "Yêu cầu đến từ người dân, doanh nghiệp hoặc từ cán bộ giao việc.",
+        "example": "Chủ hộ kinh doanh hỏi cách khai thuế."
+      },
+      {
+        "title": "Agent xử lý",
+        "body": "Agent đọc dữ liệu của đơn vị, đối chiếu và soạn đề xuất.",
+        "example": "Agent lập tờ khai từ dữ liệu doanh thu của hộ."
+      },
+      {
+        "title": "Con người duyệt",
+        "body": "Người có thẩm quyền xem đề xuất, sửa nếu cần và xác nhận.",
+        "example": "Chủ hộ xem tờ khai và xác nhận trước khi gửi.",
+        "human": true
+      },
+      {
+        "title": "Thực hiện",
+        "body": "Agent làm phần việc đã được duyệt và theo dõi các mốc tiếp theo.",
+        "example": "Agent nhắc trước hạn nộp và hướng dẫn nộp thuế."
+      }
+    ]
+  },
   "applications": {
     "title": "Trí tuệ đi vào",
     "highlight": "thực tiễn.",
     "intro": "GEOagents trong những bài toán",
-    "introLine2": "vận hành chuyên biệt."
+    "introLine2": "vận hành chuyên biệt.",
+    "moreTitle": "Các ứng dụng khác",
+    "more": [
+      {
+        "href": "/ung-dung/hkd/"
+      },
+      {
+        "href": "/ung-dung/a360/"
+      }
+    ],
+    "actionLabel": "Đặt lịch demo",
+    "actionHref": "/ve-thehegeo/lien-he/"
   },
   "careers": {
     "title": "Tuyển dụng",

@@ -377,11 +377,3 @@
   .project-evidence-client { max-width: none; }
   .project-evidence-dossier { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
 }
-
-/* QA switch for reduced motion (MotionCheck): bottom-left, clear of the to-top button. */
-.motion-check {
-  position: fixed; left: 16px; bottom: 64px; z-index: var(--z-popover);
-  min-height: 36px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--bg); color: var(--white); font-size: 13px; font-weight: 600; box-shadow: 0 6px 20px #0004;
-}
-.motion-check.is-on { background: var(--red); border-color: var(--red); color: #fff; }

@@ -477,6 +477,24 @@ Nội dung dùng chung cho trang Sứ mệnh và Tầm nhìn và trang Tuyển d
 | `board[].cards` | Các việc | array (1–n dòng) | có |  |  |
 | `board[].cards[].text` | Nội dung | text | có |  |  |
 | `mock` | Nội dung minh hoạ (chưa có bản chính thức) | checkbox |  |  | Chỉ để theo dõi; không hiện gì trên trang. (trong nhóm thu gọn "Hình dạng và màu (thường không cần sửa)") |
+| `sample` | Hồ sơ mẫu (minh hoạ, tuỳ chọn) | group |  |  | Có nhóm này thì hồ sơ mở ra có thêm nút xem một hồ sơ minh hoạ: một chênh lệch, hai dòng dữ liệu, bước Agent và bước cán bộ. Mọi tên và số ở đây phải là giả lập: không dùng mã số thuế hay tên doanh nghiệp thật. |
+| `sample.action` | Chữ trên nút mở | text | có |  | Ví dụ: Xem hồ sơ mẫu. |
+| `sample.label` | Nhãn minh hoạ | text | có |  | Hiện trên đầu hồ sơ, ví dụ: Hồ sơ minh hoạ. |
+| `sample.entity` | Đối tượng và kỳ (giả lập) | text | có |  | Ví dụ: Doanh nghiệp mẫu A · Năm tài chính minh hoạ. |
+| `sample.disclaimer` | Lời ghi chú về dữ liệu giả lập | textarea | có |  |  |
+| `sample.flagLabel` | Nhãn bước 1 | text | có |  | Ví dụ: Điểm cần rà soát. |
+| `sample.flagTitle` | Chênh lệch cần rà soát | text | có |  |  |
+| `sample.flagBody` | Mô tả ngắn chênh lệch | textarea | có |  |  |
+| `sample.rowsLabel` | Chữ trên dòng mở dữ liệu | text | có |  | Ví dụ: Xem 2 dòng dữ liệu liên quan. |
+| `sample.rows` | Hai dòng dữ liệu | array (2–2 dòng) | có |  |  |
+| `sample.rows[].source` | Tài liệu | text | có |  | Ví dụ: Báo cáo tài chính. |
+| `sample.rows[].label` | Chỉ tiêu | text | có |  |  |
+| `sample.rows[].value` | Giá trị (giả lập) | text | có |  | Ví dụ: 12,0 tỷ đồng. |
+| `sample.agentLabel` | Nhãn bước Agent | text | có |  | Ví dụ: Agent đề xuất. |
+| `sample.agentBody` | Agent làm gì | textarea | có |  | Chỉ nói điều sản phẩm có căn cứ. |
+| `sample.human` | Bước cán bộ | text | có |  | Ví dụ: Cán bộ thuế xem xét và kết luận. |
+| `sample.back` | Chữ trên nút quay lại | text | có |  | Ví dụ: Quay lại hồ sơ. |
+| `sample.mock` | Dữ liệu giả lập | checkbox | có | mặc định true | Luôn bật: hồ sơ mẫu không chứa dữ liệu thật. |
 
 ### geoagents
 
@@ -502,6 +520,13 @@ Nội dung dùng chung cho trang Sứ mệnh và Tầm nhìn và trang Tuyển d
 | `metrics.items[].suffix` | Ký hiệu sau số (cùng cỡ) | text |  |  | Tuỳ chọn, ví dụ "+" để thành 3+. |
 | `metrics.items[].unit` | Đơn vị sau số (chữ nhỏ) | text |  |  | Tuỳ chọn, ví dụ "%". Hiển thị nhỏ hơn con số. |
 | `metrics.items[].minDigits` | Số chữ số tối thiểu | number |  | ≥ 1; ≤ 12 | Tuỳ chọn. Nhập 2 thì số 4 hiển thị thành 04. Để trống nếu không cần. |
+| `problem` | Bài toán | group |  |  | Nằm ngay sau dải số liệu, trước phần bốn tầng. |
+| `problem.title` | Tiêu đề, dòng 1 | text | có |  |  |
+| `problem.highlight` | Tiêu đề, dòng 2 (màu nhấn) | text | có |  |  |
+| `problem.body` | Đoạn mở | textarea | có |  | Hai, ba câu về việc tổ chức đang gặp, trước khi nói GEOagents làm gì. |
+| `problem.items` | Các điểm vướng | array (2–4 dòng) | có |  |  |
+| `problem.items[].title` | Tên ngắn | text | có |  |  |
+| `problem.items[].body` | Một câu giải thích | textarea | có |  |  |
 | `architecture` | Bốn tầng tổ chức | group |  |  | Sơ đồ chuyển động nằm trong code; ở đây sửa chữ và tên các tầng. |
 | `architecture.title` | Tiêu đề, dòng 1 | text | có |  |  |
 | `architecture.highlight` | Tiêu đề, dòng 2 (màu nhấn) | text | có |  |  |
@@ -513,11 +538,26 @@ Nội dung dùng chung cho trang Sứ mệnh và Tầm nhìn và trang Tuyển d
 | `architecture.layers[].tab` | Tên tầng | text | có |  | Ví dụ: Quản trị. |
 | `architecture.layers[].product` | Tên sản phẩm | text | có |  | Ví dụ: GEO Governance. |
 | `architecture.layers[].body` | Mô tả tầng | textarea | có |  |  |
+| `process` | Một nhiệm vụ chạy thế nào | group |  |  | Nằm ngay sau phần bốn tầng. |
+| `process.title` | Tiêu đề, dòng 1 | text | có |  |  |
+| `process.highlight` | Tiêu đề, dòng 2 (màu nhấn) | text | có |  |  |
+| `process.intro` | Giới thiệu | textarea | có |  |  |
+| `process.exampleLabel` | Nhãn của dòng ví dụ | text | có |  | Ví dụ: Ví dụ với trợ lý thuế HKD. Hiện trên dòng ví dụ ở mỗi bước. |
+| `process.steps` | Các bước | array (3–5 dòng) | có |  | Theo thứ tự. Bước có đánh dấu "Con người quyết định" được tô đỏ. |
+| `process.steps[].title` | Tên bước | text | có |  |  |
+| `process.steps[].body` | Việc diễn ra ở bước này | textarea | có |  |  |
+| `process.steps[].example` | Ví dụ cụ thể | textarea | có |  |  |
+| `process.steps[].human` | Con người quyết định ở bước này | checkbox |  | mặc định false |  |
 | `applications` | Ứng dụng thực tiễn | group |  |  | Hồ sơ case study AI DN360 bên dưới là nội dung dùng chung. Hiện kèm tài liệu dùng chung `case:tdn`. |
 | `applications.title` | Tiêu đề, dòng 1 | text | có |  |  |
 | `applications.highlight` | Tiêu đề, dòng 2 (màu nhấn) | text | có |  |  |
 | `applications.intro` | Giới thiệu, dòng 1 | text | có |  |  |
 | `applications.introLine2` | Giới thiệu, dòng 2 | text | có |  |  |
+| `applications.moreTitle` | Tiêu đề danh sách ứng dụng khác | text | có |  | Hiện dưới hồ sơ AI DN360. |
+| `applications.more` | Ứng dụng khác | array (1–4 dòng) | có |  | Trang trong mục Use Case, ví dụ /ung-dung/hkd/. Tên và mô tả lấy từ chính trang đó. |
+| `applications.more[].href` | Link trang ứng dụng | text | có | đường dẫn bắt đầu bằng /, # hoặc https:// | Bắt đầu bằng /ung-dung/. |
+| `applications.actionLabel` | Chữ trên nút | text | có |  | Ví dụ: Đặt lịch demo. |
+| `applications.actionHref` | Link nút | text | có | đường dẫn bắt đầu bằng /, # hoặc https:// | Trang trong website bắt đầu bằng /. |
 | `careers` | Tuyển dụng | group |  |  |  |
 | `careers.title` | Tiêu đề, dòng 1 | text | có |  |  |
 | `careers.highlight` | Tiêu đề, dòng 2 (màu nhấn) | text | có |  |  |

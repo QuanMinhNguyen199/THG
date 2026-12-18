@@ -388,6 +388,15 @@ export const geoagents = {
       text('label', 'Tên dải cho trình đọc màn hình', 'Không hiện trên trang.', { required: true }),
       homeBlock('metrics').find((f) => f.name === 'items'),
     ]),
+    part('problem', 'Bài toán', '#problem', [
+      text('title', 'Tiêu đề, dòng 1', undefined, { required: true }),
+      text('highlight', 'Tiêu đề, dòng 2 (màu nhấn)', undefined, { required: true }),
+      area('body', 'Đoạn mở', 'Hai, ba câu về việc tổ chức đang gặp, trước khi nói GEOagents làm gì.', { required: true }),
+      { name: 'items', type: 'array', required: true, minRows: 2, maxRows: 4, label: 'Các điểm vướng', labels: { singular: 'Điểm', plural: 'Điểm' }, fields: [
+        text('title', 'Tên ngắn', undefined, { required: true }),
+        area('body', 'Một câu giải thích', undefined, { required: true }),
+      ] },
+    ], 'Nằm ngay sau dải số liệu, trước phần bốn tầng.'),
     part('architecture', 'Bốn tầng tổ chức', '#architecture', [
       ...twoLines,
       text('captionLeft', 'Chú thích dưới sơ đồ, bên trái', undefined, { required: true }),
@@ -398,7 +407,27 @@ export const geoagents = {
         area('body', 'Mô tả tầng', undefined, { required: true }),
       ] },
     ], 'Sơ đồ chuyển động nằm trong code; ở đây sửa chữ và tên các tầng.'),
-    part('applications', 'Ứng dụng thực tiễn', '#applications', twoLines, 'Hồ sơ case study AI DN360 bên dưới là nội dung dùng chung.', 'case:tdn'),
+    part('process', 'Một nhiệm vụ chạy thế nào', '#process', [
+      text('title', 'Tiêu đề, dòng 1', undefined, { required: true }),
+      text('highlight', 'Tiêu đề, dòng 2 (màu nhấn)', undefined, { required: true }),
+      area('intro', 'Giới thiệu', undefined, { required: true }),
+      text('exampleLabel', 'Nhãn của dòng ví dụ', 'Ví dụ: Ví dụ với trợ lý thuế HKD. Hiện trên dòng ví dụ ở mỗi bước.', { required: true }),
+      { name: 'steps', type: 'array', required: true, minRows: 3, maxRows: 5, label: 'Các bước', labels: { singular: 'Bước', plural: 'Bước' }, admin: { description: 'Theo thứ tự. Bước có đánh dấu "Con người quyết định" được tô đỏ.' }, fields: [
+        text('title', 'Tên bước', undefined, { required: true }),
+        area('body', 'Việc diễn ra ở bước này', undefined, { required: true }),
+        area('example', 'Ví dụ cụ thể', undefined, { required: true }),
+        { name: 'human', type: 'checkbox', label: 'Con người quyết định ở bước này', defaultValue: false },
+      ] },
+    ], 'Nằm ngay sau phần bốn tầng.'),
+    part('applications', 'Ứng dụng thực tiễn', '#applications', [
+      ...twoLines,
+      text('moreTitle', 'Tiêu đề danh sách ứng dụng khác', 'Hiện dưới hồ sơ AI DN360.', { required: true }),
+      { name: 'more', type: 'array', required: true, minRows: 1, maxRows: 4, label: 'Ứng dụng khác', labels: { singular: 'Ứng dụng', plural: 'Ứng dụng' }, admin: { description: 'Trang trong mục Use Case, ví dụ /ung-dung/hkd/. Tên và mô tả lấy từ chính trang đó.' }, fields: [
+        text('href', 'Link trang ứng dụng', 'Bắt đầu bằng /ung-dung/.', { required: true }),
+      ] },
+      text('actionLabel', 'Chữ trên nút', 'Ví dụ: Đặt lịch demo.', { required: true }),
+      text('actionHref', 'Link nút', 'Trang trong website bắt đầu bằng /.', { required: true }),
+    ], 'Hồ sơ case study AI DN360 bên dưới là nội dung dùng chung.', 'case:tdn'),
     part('careers', 'Tuyển dụng', '#careers', [
       text('title', 'Tiêu đề, dòng 1', undefined, { required: true }),
       text('highlight', 'Tiêu đề, dòng 2 (màu nhấn)', undefined, { required: true }),
@@ -446,6 +475,26 @@ export const caseStudy = {
         lines('cards', 'Các việc', 'Việc', undefined, { required: true, minRows: 1 }),
       ] },
       { name: 'mock', type: 'checkbox', label: 'Nội dung minh hoạ (chưa có bản chính thức)', admin: { description: 'Chỉ để theo dõi; không hiện gì trên trang.' } },
+    ] },
+    { name: 'sample', type: 'group', label: 'Hồ sơ mẫu (minh hoạ, tuỳ chọn)', admin: { description: 'Có nhóm này thì hồ sơ mở ra có thêm nút xem một hồ sơ minh hoạ: một chênh lệch, hai dòng dữ liệu, bước Agent và bước cán bộ. Mọi tên và số ở đây phải là giả lập: không dùng mã số thuế hay tên doanh nghiệp thật.' }, fields: [
+      text('action', 'Chữ trên nút mở', 'Ví dụ: Xem hồ sơ mẫu.', { required: true }),
+      text('label', 'Nhãn minh hoạ', 'Hiện trên đầu hồ sơ, ví dụ: Hồ sơ minh hoạ.', { required: true }),
+      text('entity', 'Đối tượng và kỳ (giả lập)', 'Ví dụ: Doanh nghiệp mẫu A · Năm tài chính minh hoạ.', { required: true }),
+      area('disclaimer', 'Lời ghi chú về dữ liệu giả lập', undefined, { required: true }),
+      text('flagLabel', 'Nhãn bước 1', 'Ví dụ: Điểm cần rà soát.', { required: true }),
+      text('flagTitle', 'Chênh lệch cần rà soát', undefined, { required: true }),
+      area('flagBody', 'Mô tả ngắn chênh lệch', undefined, { required: true }),
+      text('rowsLabel', 'Chữ trên dòng mở dữ liệu', 'Ví dụ: Xem 2 dòng dữ liệu liên quan.', { required: true }),
+      { name: 'rows', type: 'array', required: true, minRows: 2, maxRows: 2, label: 'Hai dòng dữ liệu', labels: { singular: 'Dòng', plural: 'Dòng' }, fields: [
+        text('source', 'Tài liệu', 'Ví dụ: Báo cáo tài chính.', { required: true }),
+        text('label', 'Chỉ tiêu', undefined, { required: true }),
+        text('value', 'Giá trị (giả lập)', 'Ví dụ: 12,0 tỷ đồng.', { required: true }),
+      ] },
+      text('agentLabel', 'Nhãn bước Agent', 'Ví dụ: Agent đề xuất.', { required: true }),
+      area('agentBody', 'Agent làm gì', 'Chỉ nói điều sản phẩm có căn cứ.', { required: true }),
+      text('human', 'Bước cán bộ', 'Ví dụ: Cán bộ thuế xem xét và kết luận.', { required: true }),
+      text('back', 'Chữ trên nút quay lại', 'Ví dụ: Quay lại hồ sơ.', { required: true }),
+      { name: 'mock', type: 'checkbox', required: true, label: 'Dữ liệu giả lập', defaultValue: true, admin: { description: 'Luôn bật: hồ sơ mẫu không chứa dữ liệu thật.' } },
     ] },
   ],
 };

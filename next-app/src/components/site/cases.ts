@@ -32,4 +32,24 @@ export type CaseData = {
   board?: { col: string; cards: string[] }[];
   glyph?: PaperGlyphKind;
   mock?: boolean;
+  /** An illustrative dossier opened from the spread; every figure in it is simulated. */
+  sample?: CaseSample;
+};
+
+/** One flagged difference between two documents, the two rows behind it, and who decides. */
+export type CaseSample = {
+  action: string;
+  label: string;
+  entity: string;
+  disclaimer: string;
+  flagLabel: string;
+  flagTitle: string;
+  flagBody: string;
+  rowsLabel: string;
+  rows: { source: string; label: string; value: string }[];
+  agentLabel: string;
+  agentBody: string;
+  human: string;
+  back: string;
+  mock: boolean;
 };
