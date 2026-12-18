@@ -137,11 +137,12 @@
 .corp-rings-body { max-width: 52ch; margin: 20px 0 0; font-size: 17px; line-height: 1.75; color: color-mix(in srgb, var(--white) 78%, transparent); }
 .corp-rings-chart { position: relative; width: min(100%, 480px); aspect-ratio: 1; margin: 0 auto; padding: 0; list-style: none; }
 .corp-rings-chart li {
-  position: absolute; left: 50%; top: 50%; z-index: calc(var(--n) - var(--i));
+  /* centred by layout (inset + auto margins), not by translate(-50%): a ring's odd width left its
+     label between pixels, soft; layout positions are snapped to pixels when painted */
+  position: absolute; inset: 0; margin: auto; z-index: calc(var(--n) - var(--i));
   width: calc(34% + var(--i) * 66% / (var(--n) - 1)); aspect-ratio: 1; border-radius: 50%;
   display: flex; justify-content: center; align-items: flex-start; padding-top: 3.4%;
   border: 1px solid color-mix(in srgb, var(--red) 45%, var(--line)); background: var(--bg);
-  transform: translate(-50%, -50%);
 }
 .corp-rings-chart li:nth-child(2) { background: color-mix(in srgb, var(--red) 16%, var(--bg)); }
 .corp-rings-chart li:nth-child(3) { background: color-mix(in srgb, var(--red) 9%, var(--bg)); }

@@ -131,8 +131,11 @@ function useIndustrialParallax(enabled: boolean) {
           if (top > innerHeight + 200 || top + r.height < -200) return;
           offset = (top + r.height / 2 - middle) * l.speed;
         }
+        // Whole device pixels: a layer left at a fractional offset when scrolling stops draws its
+        // type between pixels, and it reads soft.
+        offset = Math.round(offset * devicePixelRatio) / devicePixelRatio;
         l.offset = offset;
-        l.el.style.translate = `0 ${offset.toFixed(1)}px`;
+        l.el.style.translate = `0 ${offset}px`;
       });
       raf = requestAnimationFrame(frame);
     };

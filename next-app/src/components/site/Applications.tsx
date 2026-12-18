@@ -129,11 +129,25 @@ function Paper({ data }: { data: CaseData }) {
 const HI = "scale(0.5)";
 function Piece({ at, className, children, label }: { at: string; className: string; children: ReactNode; label?: boolean }) {
   return (
-    <div className={`tdn-slot ${at}`}>
+    <div className={`tdn-slot ${at}`} data-slot={at.split(" ")[0]}>
       <i className="tdn-cast" data-cast aria-hidden="true" />
       <div className="tdn-pop" data-pop aria-hidden={label ? undefined : true}>
         <div className={`tdn-pop-in ${className}`}>{children}</div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The same piece, flat: once the pieces stand still, flatten() lays one of these exactly over each
+ * 3D piece and hides the 3D one. Type drawn through a 3D transform is a resampled picture and reads
+ * soft on screen; here it is laid out at its on-screen size (CSS zoom), so it is drawn sharp.
+ */
+function FlatPiece({ at, className, children, label }: { at: string; className: string; children: ReactNode; label?: boolean }) {
+  const [slot, ...mods] = at.split(" ");
+  return (
+    <div className={`tdn-flat-slot ${mods.join(" ")}`} data-slot={slot} hidden>
+      <div className={`tdn-pop-in ${className}`} aria-hidden={label ? undefined : true}>{children}</div>
     </div>
   );
 }
@@ -152,7 +166,7 @@ export function Applications({ bare = false }: { bare?: boolean }) {
             <span>{copy.highlight}</span>
           </h2>
           <p>
-            {copy.intro}
+            {copy.intro}{" "}
             <br />
             {copy.introLine2}
           </p>
@@ -210,7 +224,7 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
   // The illustrative dossier (data.sample): a flat page over the spread, opened from its actions.
   const sampleId = `${useId().replace(/:/g, "")}-sample`;
   const [sampleOpen, setSampleOpen] = useState(false);
-  const sampleTrigger = useRef<HTMLButtonElement>(null);
+  const flat = useRef<HTMLDivElement>(null);
   const sampleHeading = useRef<HTMLHeadingElement>(null);
   const backToTrigger = useRef(false);
 
@@ -226,10 +240,57 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
     if (sampleOpen) sampleHeading.current?.focus();
     else if (backToTrigger.current) {
       backToTrigger.current = false;
-      sampleTrigger.current?.focus();
+      focusKey("sample");
     }
   }, [sampleOpen]);
   const leaving = useRef(false);
+  /** Focus the shown copy (flat or 3D) of the control marked data-key. */
+  const focusKey = (key: string) => {
+    const d = dialog.current;
+    const target = [...(d?.querySelectorAll<HTMLElement>(`[data-key="${key}"]`) ?? [])].find((n) => (n.checkVisibility ? n.checkVisibility({ visibilityProperty: true }) : getComputedStyle(n).visibility === "visible"));
+    target?.focus({ preventScroll: true });
+  };
+  /**
+   * Lay the flat pieces over the standing 3D ones and hide the 3D ones. Each 3D piece faces the
+   * viewer square on, so its on-screen box is a plain rectangle: the flat piece takes that box,
+   * snapped to device pixels, and the zoom that brings its layout size to it.
+   */
+  const flatten = () => {
+    const d = dialog.current;
+    const f = flat.current;
+    const el = book.current;
+    if (!d || !f || !el || reading) return;
+    const snap = (v: number) => Math.round(v * devicePixelRatio) / devicePixelRatio;
+    for (const slot of el.querySelectorAll<HTMLElement>(".tdn-slot[data-slot]")) {
+      const twin = f.querySelector<HTMLElement>(`[data-slot="${slot.dataset.slot}"]`);
+      const pop = slot.querySelector<HTMLElement>("[data-pop]");
+      if (!twin || !pop) continue;
+      const r = pop.getBoundingClientRect();
+      twin.hidden = r.width < 1 || getComputedStyle(slot).display === "none";
+      if (twin.hidden) continue;
+      Object.assign(twin.style, { left: `${snap(r.left)}px`, top: `${snap(r.top)}px`, width: `${r.width}px`, height: `${r.height}px` });
+      const inner = twin.firstElementChild as HTMLElement;
+      inner.style.setProperty("--w", `${slot.offsetWidth}px`);
+      inner.style.setProperty("--h", `${slot.offsetHeight}px`);
+      inner.style.setProperty("--zoom", String(r.width / slot.offsetWidth));
+    }
+    // focus on a 3D control moves to its flat copy
+    const key = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(".tdn-pops [data-key]")?.dataset.key;
+    d.classList.add("is-flat");
+    if (key) focusKey(key);
+  };
+  const unflatten = () => {
+    const d = dialog.current;
+    const key = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(".tdn-flat [data-key]")?.dataset.key;
+    d?.classList.remove("is-flat");
+    if (key) focusKey(key);
+  };
+  // the flat pieces follow the stage when the window changes size
+  useEffect(() => {
+    const onResize = () => dialog.current?.classList.contains("is-flat") && flatten();
+    addEventListener("resize", onResize);
+    return () => removeEventListener("resize", onResize);
+  });
   const openSample = () => setSampleOpen(true);
   /**
    * Back to the case, in two beats so the flat sheet and the 3D pieces never show through each
@@ -255,7 +316,7 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
       pops.forEach((n) => (n.style.opacity = "0"));
       casts.forEach((n) => (n.style.opacity = "0"));
     }
-    d.classList.remove("is-sample");
+    d.classList.remove("is-sample", "is-flat");
     backToTrigger.current = true;
     setSampleOpen(false);
     if (!still) {
@@ -274,6 +335,7 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
       pops.forEach((n) => Object.assign(n.style, { transform: g.rise, opacity: "1" }));
       casts.forEach((n) => Object.assign(n.style, { transform: "skewX(var(--sun-skew)) scaleY(1)", opacity: "1" }));
     }
+    flatten();
     leaving.current = false;
   };
 
@@ -314,7 +376,9 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
     const lifted = `translate(${dx * 0.35}px, ${dy * 0.35}px) translate(${shift}) rotate(${angle / 2}deg) translateZ(90px) scale(${(scale + 1) / 2})`;
     // Eye level with the table: the card lies almost flat and the pieces stand by the same angle.
     const tilt = reading ? 0 : (c.vertical ? 64 : 66);
-    const spread = reading ? "none" : `translateY(${c.H * (c.vertical ? 0.12 : 0.24)}px) rotateX(${tilt}deg)`;
+    // Phones: lifted so the open card sits in the middle of the screen, its actions clear of the
+    // home indicator (measured: equal space above the back sheets and below the near edge).
+    const spread = reading ? "none" : `translateY(${c.H * (c.vertical ? -0.05 : 0.24)}px) rotateX(${tilt}deg)`;
     el.style.setProperty("--tilt", `${tilt}deg`);
     return { start, closed, lifted, spread, rise: `rotateX(${-tilt}deg) ${popScale}`, cover: c.vertical && !reading ? "rotateX(180deg)" : "rotateY(-180deg)" };
   };
@@ -375,6 +439,7 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
       pops.forEach((n) => Object.assign(n.style, { transform: g.rise, opacity: "1" }));
       casts.forEach((n) => (n.style.opacity = "1"));
       d.classList.add("is-standing");
+      flatten();
       busy.current = false;
 
       return;
@@ -405,6 +470,7 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
     cover.style.transform = g.cover;
     pops.forEach((n) => Object.assign(n.style, { transform: g.rise, opacity: "1" }));
     casts.forEach((n) => Object.assign(n.style, { transform: "skewX(var(--sun-skew)) scaleY(1)", opacity: "1" }));
+    flatten();
     busy.current = false;
 
   };
@@ -416,7 +482,7 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
     if (!d || !el) return;
     [el, ...el.querySelectorAll("*")].forEach((n) => n.getAnimations().forEach((a) => a.cancel()));
     el.style.removeProperty("transform");
-    d.classList.remove("is-open", "is-standing", "is-job-ready");
+    d.classList.remove("is-open", "is-standing", "is-job-ready", "is-flat", "is-sample");
     if (d.open) d.close();
     doc.current!.style.visibility = "";
     busy.current = false;
@@ -429,6 +495,7 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
     // Closing from the dossier shows the spread again first, so it can fold away as usual.
     d.classList.remove("is-sample");
     setSampleOpen(false);
+    unflatten();
     busy.current = true;
     const { el, cover, faces, pops, casts } = parts();
     if (reading) {
@@ -507,6 +574,56 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
   const router = useRouter();
   const toDemo = () => close(() => router.push("/ve-thehegeo/lien-he/", { scroll: false }));
 
+  /** The pieces that stand on the open card: the 3D stage, and its flat copy (FlatPiece). */
+  const stage = (flatCopy: boolean) => {
+    const P = flatCopy ? FlatPiece : Piece;
+    return (
+      <>
+            {data.checks.map((c, i) => (
+              <P key={c} at={`at-sheet-${i}`} className="tdn-sheet">
+                <b>{c}</b>
+                <span className="tdn-sheet-line" />
+                <span className="tdn-sheet-line" />
+                <span className="tdn-sheet-line is-short" />
+                <small>{data.checkFoot}</small>
+              </P>
+            ))}
+            <P at="at-title" className="tdn-panel tdn-title" label>
+              <p className="tdn-index">
+                {data.kicker}
+              </p>
+              <h2 id={flatCopy ? undefined : titleId}>{data.name}</h2>
+              <p className="tdn-org">{data.org}</p>
+            </P>
+            <P at="at-about" className="tdn-panel tdn-about" label>
+              <p className="tdn-lead">{data.description}</p>
+              {/* phones have no room for the separate note piece: it closes the description instead */}
+              <p className="tdn-about-note">{data.note}</p>
+              <p className="tdn-checks-sr">{data.checkFoot}: {data.checks.join(", ")}.</p>
+            </P>
+            <P at="at-seal" className="tdn-seal">
+              {data.stamp[0]}
+              <br />
+              {data.stamp[1]}
+            </P>
+            <P at="at-note" className="tdn-panel tdn-note" label>
+              {data.note}
+            </P>
+            <P at={`at-actions${data.sample && !applyHref ? " has-sample" : ""}`} className="tdn-panel tdn-actions" label>
+              {data.sample && !applyHref && (
+                <button type="button" className="tdn-sample-open" data-key="sample" onClick={openSample}>
+                  {data.sample.action}
+                </button>
+              )}
+              {applyHref ? <a className="tdn-primary" data-key="apply" href={applyHref}>Ứng tuyển</a> : <button type="button" className="tdn-primary" data-key="demo" onClick={toDemo}>Đặt lịch demo</button>}
+              <button type="button" className="tdn-close" data-key="close" onClick={() => close()}>
+                Đóng
+              </button>
+            </P>
+      </>
+    );
+  };
+
   return (
     <>
         <div className="projects is-single">
@@ -560,50 +677,9 @@ export function ProjectCase({ data, reading, applyHref, moreHref }: { data: Case
               {/* Next keeps the list page alive behind the next one, so the modal must shut on the way out. */}
               {moreHref && <Link className="folder-reading-more" href={moreHref} scroll={false} onClick={dismiss}>Xem JD đầy đủ</Link>}
             </div>
-          </article> : <div className="tdn-pops">
-            {data.checks.map((c, i) => (
-              <Piece key={c} at={`at-sheet-${i}`} className="tdn-sheet">
-                <b>{c}</b>
-                <span className="tdn-sheet-line" />
-                <span className="tdn-sheet-line" />
-                <span className="tdn-sheet-line is-short" />
-                <small>{data.checkFoot}</small>
-              </Piece>
-            ))}
-            <Piece at="at-title" className="tdn-panel tdn-title" label>
-              <p className="tdn-index">
-                {data.kicker}
-              </p>
-              <h2 id={titleId}>{data.name}</h2>
-              <p className="tdn-org">{data.org}</p>
-            </Piece>
-            <Piece at="at-about" className="tdn-panel tdn-about" label>
-              <p className="tdn-lead">{data.description}</p>
-              {/* phones have no room for the separate note piece: it closes the description instead */}
-              <p className="tdn-about-note">{data.note}</p>
-              <p className="tdn-checks-sr">{data.checkFoot}: {data.checks.join(", ")}.</p>
-            </Piece>
-            <Piece at="at-seal" className="tdn-seal">
-              {data.stamp[0]}
-              <br />
-              {data.stamp[1]}
-            </Piece>
-            <Piece at="at-note" className="tdn-panel tdn-note" label>
-              {data.note}
-            </Piece>
-            <Piece at={`at-actions${data.sample && !applyHref ? " has-sample" : ""}`} className="tdn-panel tdn-actions" label>
-              {data.sample && !applyHref && (
-                <button type="button" className="tdn-sample-open" ref={sampleTrigger} onClick={openSample}>
-                  {data.sample.action}
-                </button>
-              )}
-              {applyHref ? <a className="tdn-primary" href={applyHref}>Ứng tuyển</a> : <button type="button" className="tdn-primary" onClick={toDemo}>Đặt lịch demo</button>}
-              <button type="button" className="tdn-close" onClick={() => close()}>
-                Đóng
-              </button>
-            </Piece>
-          </div>}
+          </article> : <div className="tdn-pops">{stage(false)}</div>}
         </div>
+        {!reading && <div className="tdn-flat" ref={flat}>{stage(true)}</div>}
         {data.sample && sampleOpen && <SampleDossier name={data.name} sample={data.sample} id={sampleId} heading={sampleHeading} onBack={leaveSample} onDemo={toDemo} />}
       </dialog>
     </>

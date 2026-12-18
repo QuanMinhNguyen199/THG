@@ -142,7 +142,7 @@ export function Architecture() {
             <span>{copy.highlight}</span>
           </h2>
           <p className="intro">
-            {copy.intro}
+            {copy.intro}{" "}
             <br />
             {copy.introLine2}
           </p>

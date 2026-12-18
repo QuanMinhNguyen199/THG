@@ -201,6 +201,16 @@
 .tdn-close { background: none; color: #251c20; border: 1px solid #bfb6b2 !important; }
 .tdn-dialog button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 
+/* The flat copy of the standing pieces (FlatPiece, flatten() in Applications.tsx): laid over the 3D
+   ones once they stand still, at their measured on-screen box, so their type is drawn at its own
+   size instead of resampled through the 3D transform. Shadows and the card stay 3D. */
+.tdn-flat { position: absolute; inset: 0; visibility: hidden; pointer-events: none; color: #251c20; }
+.tdn-flat-slot { position: absolute; pointer-events: auto; }
+.tdn-flat .tdn-pop-in { zoom: var(--zoom, 1); width: var(--w); height: var(--h); }
+.tdn-dialog.is-flat .tdn-flat { visibility: visible; }
+.tdn-dialog.is-flat .tdn-pop { visibility: hidden; }
+.tdn-dialog.is-sample .tdn-flat { visibility: hidden; }
+
 /* Phones: the two pages stack and the cover flips up on its top edge; four rows down the card. */
 @media (max-width: 720px) {
   .tdn-book { --W: 92vw; --H: min(740px, 82dvh); transform-origin: 50% 75%; }
@@ -234,6 +244,10 @@
 .at-actions.has-sample { left: calc(50% + 52px); width: 390px; }
 .tdn-sample-open { background: #fff; color: #9f1126; border: 1px solid var(--red) !important; }
 .tdn-dialog.is-sample .tdn-book { visibility: hidden; }
+/* No 3D stage while the flat sheet is up: under the dialog's perspective, a sheet that slid in with
+   a translate can stay on a 3D-transformed layer on some GPUs (Safari especially) and its type
+   softens. The hidden spread does not need it; it is back before the pieces stand up again. */
+.tdn-dialog.is-sample { perspective: none; }
 .tdn-sample {
   position: absolute; inset: 0; margin: auto; width: min(720px, 92vw); height: fit-content; max-height: min(88dvh, 860px);
   overflow: auto; overscroll-behavior: contain; padding: 32px;
@@ -296,9 +310,24 @@
   .at-actions.has-sample { left: 4%; right: 4%; width: auto; }
   .has-sample .tdn-actions { gap: 6px; }
   .has-sample .tdn-actions button { flex: 1 1 auto; padding: 10px 8px; }
-  .tdn-sample { padding: 22px 18px; width: 94vw; }
-  .tdn-sample-steps > li { padding: 16px; }
-  .tdn-sample-actions { justify-content: stretch; }
+  /* The closed dossier fits a phone screen without scrolling; opened rows scroll inside it while
+     the two actions stay pinned to its foot, above the home indicator. */
+  .tdn-sample { padding: 16px 16px 0; width: 94vw; max-height: calc(100dvh - 24px); }
+  .tdn-sample-head { grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; row-gap: 4px; }
+  .tdn-sample-head > :not(.tdn-sample-badge, .tdn-sample-kicker) { grid-column: 1 / -1; }
+  .tdn-sample-badge { margin: 0; }
+  .tdn-sample h2 { font-size: 20px; margin-top: 4px; }
+  .tdn-sample-disclaimer { margin: 0; font-size: 13px; line-height: 1.5; }
+  .tdn-sample-steps { margin-top: 14px; gap: 8px; }
+  .tdn-sample-steps > li { padding: 12px 14px; }
+  .tdn-sample-steps p { font-size: 14px; line-height: 1.5; }
+  .tdn-sample-steps h3 { margin: 4px 0 2px; font-size: 16px; }
+  .tdn-sample-rows { margin-top: 10px; }
+  .tdn-sample-actions {
+    position: sticky; bottom: 0; margin: 12px -16px 0; justify-content: stretch;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: #f0ece9; box-shadow: 0 -1px 0 #ddd5d1;
+  }
   .tdn-sample-actions button { flex: 1 1 auto; }
 }
 

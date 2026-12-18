@@ -131,6 +131,9 @@
   .app-more-action { justify-self: start; }
 }
 @media (max-width: 720px) {
+  /* The two intro lines break by hand beside the heading on wide screens; on a phone the paragraph
+     runs the full width, so it flows instead of leaving the first line short. */
+  .applications .section-heading > p br, .architecture .intro br { display: none; }
   .problem, .process { padding-block: 64px 72px; }
   .problem { padding-block-end: 32px; }
   .problem-list p, .process-steps p { font-size: 15px; }
